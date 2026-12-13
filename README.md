@@ -86,5 +86,3 @@ Dieses Repo enthält den Fork-Code und die Overlay-Registry. `prepare` erstellt 
 ## Lizenz
 
 [MIT](LICENSE). Der [Copyright- und Herkunftshinweis](NOTICE.md) nennt [T3 Code](https://github.com/pingdotgg/t3code) als Upstream.
-
-Der Name bedeutet *bottles filled with happy thoughts*. `.chr` spielt auf Charakterdateien an.
