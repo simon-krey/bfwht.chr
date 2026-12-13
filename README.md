@@ -14,17 +14,19 @@
   <a href="#funktionen">Funktionen</a> ·
   <a href="#profil-importieren">Profil importieren</a> ·
   <a href="#lizenz">Lizenz</a> ·
-  <a href="../../stargazers">GitHub-Sterne</a>
+  <a href="https://github.com/simon-krey/bfwht.chr/stargazers">GitHub-Sterne</a>
 </p>
 
 <p align="center">
+  <a href="https://github.com/simon-krey/bfwht.chr/actions/workflows/fork.yml"><img src="https://github.com/simon-krey/bfwht.chr/actions/workflows/fork.yml/badge.svg?branch=main" alt="Fork checks"></a>
+  <a href="https://github.com/simon-krey/bfwht.chr/stargazers"><img src="https://img.shields.io/github/stars/simon-krey/bfwht.chr?style=flat&amp;color=7a315c" alt="GitHub-Sterne"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-7a315c" alt="MIT-Lizenz"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Gepr%C3%BCft-Linux%20x86__64-7a315c" alt="Getestet auf Linux x86_64"></a>
 </p>
 
 ## Installation
 
-Die Vorschau **0.1.0** wurde auf **Linux x86_64** geprüft. Die Dateien stehen unter [GitHub Releases](../../releases/tag/bfwht-v0.1.0). Lade die gewünschte Datei und `SHA256SUMS` in denselben Ordner.
+Die Vorschau **0.1.0** wurde auf **Linux x86_64** geprüft. Die Dateien stehen unter [GitHub Releases](https://github.com/simon-krey/bfwht.chr/releases/tag/bfwht-v0.1.0). Lade die gewünschte Datei und `SHA256SUMS` in denselben Ordner.
 
 ```bash
 sha256sum --ignore-missing --check SHA256SUMS
