@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "bfwht.chr",
+  "short_name": "bfwht.chr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161616",
+  "theme_color": "#161616",
+  "icons": [{ "src": "/bfwht.png", "sizes": "1024x1024", "type": "image/png" }]
+}

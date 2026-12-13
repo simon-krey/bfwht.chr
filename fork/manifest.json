@@ -1,0 +1,592 @@
+{
+  "product": "bfwht.chr",
+  "version": "0.1.0",
+  "appId": "dev.bfwht.chr",
+  "cli": "bfwht",
+  "package": "@bfwht/cli",
+  "upstream": {
+    "tag": "v0.1.16",
+    "commit": "64fe9a63cd58b36bf61ef950796c1a2f7fcfcbff"
+  },
+  "supportedHosts": [],
+  "supportedProviders": [],
+  "addons": {
+    "core": {
+      "owner": "fork",
+      "enabled": true,
+      "files": {
+        "NOTICE.md": "NOTICE.md",
+        "bfwht": "fork/package/launcher.mjs",
+        "assets/bfwht.chr": "assets/bfwht.chr",
+        "assets/bfwht.png": "assets/bfwht.chr",
+        "assets/bfwht.ico": "assets/bfwht.ico",
+        "apps/web/public/bfwht.chr": "assets/bfwht.chr",
+        "apps/web/public/bfwht.png": "assets/bfwht.chr",
+        "apps/web/public/bfwht.webmanifest": "fork/package/web.webmanifest",
+        "apps/web/src/components/bfwhtBrand/ForkMark.tsx": "fork/package/ForkMark.tsx",
+        "apps/desktop/resources/linux/dev.bfwht.chr.metainfo.xml": "fork/package/dev.bfwht.chr.metainfo.xml",
+        "scripts/bfwht-icons.ts": "fork/package/desktop-icons.ts",
+        "apps/desktop/src/app/bfwhtClerkBridge.ts": "fork/package/clerk-bridge.ts",
+        "fork/import-profile.mjs": "fork/package/import-profile.mjs",
+        "fork/manifest.json": "fork/manifest.json",
+        "fork/profile.mjs": "fork/package/profile.mjs",
+        "fork/runtime.mjs": "fork/package/runtime.mjs",
+        "fork/runtime.d.mts": "fork/package/runtime.d.mts"
+      },
+      "hooks": [
+        {
+          "path": "apps/server/src/bin.ts",
+          "position": "after",
+          "anchor": "import { isEntrypoint } from \"./entrypoint.ts\";",
+          "line": "import { initializeFork } from \"../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/bin.ts",
+          "position": "before",
+          "anchor": "  process.stdout.on(\"error\", ignoreOutputError);",
+          "line": "  initializeFork(); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/config.ts",
+          "position": "after",
+          "anchor": "import packageJson from \"../package.json\" with { type: \"json\" };",
+          "line": "import { assertForkBaseDir } from \"../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/config.ts",
+          "position": "before",
+          "anchor": "  const dbPath = join(stateDir, \"statev2.sqlite\");",
+          "line": "  assertForkBaseDir(baseDir); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "after",
+          "anchor": "import { connectCommand, statusCommand, upCommand } from \"./cli/up.ts\";",
+          "line": "import { cliInteractive, cliName, forkActive } from \"../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "  Command.make(\"t3\", { ...sharedServerCommandFlags }).pipe(",
+          "line": "  Command.make(/* Fork add-on(core) */ cliName(), { ...sharedServerCommandFlags }).pipe("
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      appCommand,",
+          "line": "      ...(forkActive() ? [] : [appCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      upCommand,",
+          "line": "      ...(forkActive() ? [] : [upCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      serviceCommand,",
+          "line": "      ...(forkActive() ? [] : [serviceCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      updateCommand,",
+          "line": "      ...(forkActive() ? [] : [updateCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      installCommand,",
+          "line": "      ...(forkActive() ? [] : [installCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "      uninstallCommand,",
+          "line": "      ...(forkActive() ? [] : [uninstallCommand]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/binCli.ts",
+          "position": "replace",
+          "anchor": "    interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY) && process.send === undefined,",
+          "line": "    interactive: cliInteractive(), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/cliVersion.ts",
+          "position": "after",
+          "anchor": "import packageJson from \"../package.json\" with { type: \"json\" };",
+          "line": "import { formatCliVersion } from \"../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/cliVersion.ts",
+          "position": "replace",
+          "anchor": "    color ? `\\x1b[1mt3\\x1b[0m \\x1b[2mv\\x1b[0m\\x1b[1m${version}\\x1b[0m\\n` : `t3 v${version}\\n`,",
+          "line": "    formatCliVersion(version, color), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/cli/serviceLauncher.ts",
+          "position": "after",
+          "anchor": "import { type LauncherOptions, main as runServiceLauncher } from \"../serviceLauncher.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/server/src/cli/serviceLauncher.ts",
+          "position": "before",
+          "anchor": "    await runServiceLauncher(options);",
+          "line": "    if (forkActive()) throw new Error(\"The upstream service launcher is not supported.\"); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/boot.ts",
+          "position": "before",
+          "anchor": "require(\"./compileCache.cjs\");",
+          "line": "import { initializeFork } from \"../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/boot.ts",
+          "position": "before",
+          "anchor": "require(\"./main.cjs\");",
+          "line": "initializeFork(); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopUserData.ts",
+          "position": "after",
+          "anchor": "import * as Schema from \"effect/Schema\";",
+          "line": "import { forkElectronData } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopUserData.ts",
+          "position": "before",
+          "anchor": "    const destinationPath = path.join(input.appDataDirectory, names.current);",
+          "line": "    const forkPath = forkElectronData(); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopUserData.ts",
+          "position": "before",
+          "anchor": "    const destinationPath = path.join(input.appDataDirectory, names.current);",
+          "line": "    if (forkPath !== null) return forkPath; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopEnvironment.ts",
+          "position": "replace",
+          "anchor": "const APP_BASE_NAME = \"T3 Code\";",
+          "line": "const APP_BASE_NAME = \"bfwht.chr\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopEarlyElectronStartup.ts",
+          "position": "replace",
+          "anchor": "  isDevelopment ? \"com.t3tools.T3Code.Development.desktop\" : \"com.t3tools.T3Code.desktop\";",
+          "line": "  isDevelopment ? \"dev.bfwht.chr.dev.desktop\" : \"dev.bfwht.chr.desktop\"; // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "const DESKTOP_APP_ID = \"com.t3tools.t3code\";",
+          "line": "const DESKTOP_APP_ID = \"dev.bfwht.chr\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopCliShim.ts",
+          "position": "after",
+          "anchor": "import { makeComponentLogger } from \"./DesktopObservability.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopCliShim.ts",
+          "position": "replace",
+          "anchor": "  if (!environment.isPackaged) return Option.none<string>();",
+          "line": "  if (forkActive() || !environment.isPackaged) return Option.none<string>(); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopApp.ts",
+          "position": "after",
+          "anchor": "import * as DesktopLinuxUrlHandler from \"./DesktopLinuxUrlHandler.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopApp.ts",
+          "position": "replace",
+          "anchor": "  yield* linuxUrlHandler.register.pipe(Effect.forkScoped);",
+          "line": "  if (!forkActive()) yield* linuxUrlHandler.register.pipe(Effect.forkScoped); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopLinuxUrlHandler.ts",
+          "position": "after",
+          "anchor": "import { makeComponentLogger } from \"./DesktopObservability.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopLinuxUrlHandler.ts",
+          "position": "replace",
+          "anchor": "    `MimeType=x-scheme-handler/${input.scheme};`,",
+          "line": "    ...(forkActive() ? [] : [`MimeType=x-scheme-handler/${input.scheme};`]), // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopCliCommand.ts",
+          "position": "after",
+          "anchor": "import { makeComponentLogger } from \"./DesktopObservability.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopCliCommand.ts",
+          "position": "before",
+          "anchor": "      if (!environment.isPackaged || (yield* exists(firstLaunchMarker))) return;",
+          "line": "      if (forkActive()) return; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopClerk.ts",
+          "position": "replace",
+          "anchor": "import { createClerkBridge } from \"@clerk/electron\";",
+          "line": "import { createForkClerkBridge as createClerkBridge } from \"./bfwhtClerkBridge.ts\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopLegacyLocalStorage.ts",
+          "position": "after",
+          "anchor": "import * as ElectronProtocol from \"../electron/ElectronProtocol.ts\";",
+          "line": "import { forkActive } from \"../../../../fork/runtime.mjs\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/desktop/src/app/DesktopLegacyLocalStorage.ts",
+          "position": "replace",
+          "anchor": "    if (environment.isDevelopment) return;",
+          "line": "    if (forkActive() || environment.isDevelopment) return; // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "after",
+          "anchor": "import { applyWebBrandAssets } from \"./apply-web-brand-assets.ts\";",
+          "line": "import * as ForkDesktopAssets from \"./bfwht-icons.ts\"; // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "    ? \"T3 Code (Nightly)\"",
+          "line": "    ? \"bfwht.chr (Nightly)\" // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "    : (desktopPackageJson.productName ?? \"T3 Code\");",
+          "line": "    : \"bfwht.chr\"; // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "    artifactName: \"T3-Code-${version}-${arch}.${ext}\",",
+          "line": "    artifactName: \"bfwht.chr-${version}-${arch}.${ext}\", // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "  const iconAssets = resolveDesktopBuildIconAssets(appVersion);",
+          "line": "  const iconAssets = ForkDesktopAssets.forkIcons; // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "after",
+          "anchor": "      ...DESKTOP_EXTRA_RESOURCES,",
+          "line": "      ...ForkDesktopAssets.forkLegalResources, // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "after",
+          "anchor": "  yield* fs.copy(distDirs.desktopResources, stageResourcesDir);",
+          "line": "  yield* ForkDesktopAssets.stageForkLegalFiles(repoRoot, stageAppDir); // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "    name: \"t3code\",",
+          "line": "    name: \"bfwht.chr\", // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "      executableName: \"t3code\",",
+          "line": "      executableName: \"bfwht.chr\", // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "          StartupWMClass: \"com.t3tools.T3Code\",",
+          "line": "          StartupWMClass: \"dev.bfwht.chr\", // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "  return buildConfig;",
+          "line": "  return ForkDesktopAssets.omitUpstreamProtocolHandlers(buildConfig); // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "        `${path.join(repoRoot, \"apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml\")}=/usr/share/metainfo/com.t3tools.t3code.metainfo.xml`,",
+          "line": "        `${path.join(repoRoot, \"apps/desktop/resources/linux/dev.bfwht.chr.metainfo.xml\")}=/usr/share/metainfo/dev.bfwht.chr.metainfo.xml`, // Fork add-on(core)"
+        },
+        {
+          "path": "scripts/build-desktop-artifact.ts",
+          "position": "replace",
+          "anchor": "        `${path.join(repoRoot, \"LICENSE\")}=/usr/share/doc/t3code/copyright`,",
+          "line": "        `${path.join(repoRoot, \"LICENSE\")}=/usr/share/doc/bfwht.chr/copyright`, // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/vite.config.ts",
+          "position": "replace",
+          "anchor": "      const title = formatAppDisplayName({ baseName: \"T3 Code\", stageLabel });",
+          "line": "      const title = formatAppDisplayName({ baseName: \"bfwht.chr\", stageLabel }); // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/src/branding.ts",
+          "position": "replace",
+          "anchor": "export const APP_BASE_NAME = injectedDesktopAppBranding?.baseName ?? \"T3 Code\";",
+          "line": "export const APP_BASE_NAME = injectedDesktopAppBranding?.baseName ?? \"bfwht.chr\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/index.html",
+          "position": "replace",
+          "anchor": "    <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"48x48\" />",
+          "line": "    <link rel=\"icon\" href=\"/bfwht.png\" data-fork=\"Fork add-on(core)\" />"
+        },
+        {
+          "path": "apps/web/index.html",
+          "position": "replace",
+          "anchor": "    <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\" />",
+          "line": "    <link rel=\"apple-touch-icon\" href=\"/bfwht.png\" data-fork=\"Fork add-on(core)\" />"
+        },
+        {
+          "path": "apps/web/index.html",
+          "position": "replace",
+          "anchor": "    <link rel=\"manifest\" href=\"/manifest.webmanifest\" />",
+          "line": "    <link rel=\"manifest\" href=\"/bfwht.webmanifest\" data-fork=\"Fork add-on(core)\" />"
+        },
+        {
+          "path": "apps/web/index.html",
+          "position": "replace",
+          "anchor": "          <img id=\"boot-shell-logo\" src=\"/apple-touch-icon.png\" alt=\"T3 Code\" />",
+          "line": "          <img id=\"boot-shell-logo\" src=\"/bfwht.png\" alt=\"bfwht.chr\" /><!-- Fork add-on(core) -->"
+        },
+        {
+          "path": "apps/web/index.html",
+          "position": "replace",
+          "anchor": "        <div id=\"boot-shell-card\" aria-label=\"T3 Code splash screen\">",
+          "line": "        <div id=\"boot-shell-card\" aria-label=\"bfwht.chr\" data-fork=\"Fork add-on(core)\">"
+        },
+        {
+          "path": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+          "position": "replace",
+          "anchor": "import { T3Wordmark } from \"../T3Wordmark\";",
+          "line": "import { ForkMark as T3Wordmark } from \"../bfwhtBrand/ForkMark\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+          "position": "replace",
+          "anchor": "      aria-label={gt`T3 Code home`}",
+          "line": "      aria-label={/* Fork add-on(core) */ gt`bfwht.chr home`}"
+        },
+        {
+          "path": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+          "position": "replace",
+          "anchor": "      <T3Wordmark aria-label=\"T3\" className=\"h-[1cap] w-auto shrink-0\" />",
+          "line": "      <T3Wordmark aria-hidden className=\"h-[1cap] w-auto shrink-0\" /> {/* Fork add-on(core) */}"
+        },
+        {
+          "path": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+          "position": "replace",
+          "anchor": "        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}",
+          "line": "        {/* Fork add-on(core) */}"
+        },
+        {
+          "path": "apps/web/src/components/sidebar/SidebarChrome.tsx",
+          "position": "replace",
+          "anchor": "        {\"Code\"}",
+          "line": "        {/* Fork add-on(core) */ \"bfwht.chr\"}"
+        },
+        {
+          "path": "apps/web/src/components/chat/V2LifecycleRow.tsx",
+          "position": "replace",
+          "anchor": "import { T3Wordmark } from \"../T3Wordmark\";",
+          "line": "import { ForkMark as T3Wordmark } from \"../bfwhtBrand/ForkMark\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/src/components/chat/TimelineToolActivityIcon.tsx",
+          "position": "replace",
+          "anchor": "import { T3Wordmark } from \"../T3Wordmark\";",
+          "line": "import { ForkMark as T3Wordmark } from \"../bfwhtBrand/ForkMark\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/src/components/ui/standalone-page.tsx",
+          "position": "replace",
+          "anchor": "import { T3Wordmark } from \"../T3Wordmark\";",
+          "line": "import { ForkMark as T3Wordmark } from \"../bfwhtBrand/ForkMark\"; // Fork add-on(core)"
+        },
+        {
+          "path": "apps/web/src/components/ui/standalone-page.tsx",
+          "position": "replace",
+          "anchor": "        <span className=\"flex items-baseline gap-1.5\" role=\"img\" aria-label=\"T3 Code\">",
+          "line": "        <span className={/* Fork add-on(core) */ \"flex items-baseline gap-1.5 tracking-tight\"}>"
+        },
+        {
+          "path": "apps/web/src/components/ui/standalone-page.tsx",
+          "position": "replace",
+          "anchor": "          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}",
+          "line": "          {/* Fork add-on(core) */}"
+        },
+        {
+          "path": "apps/web/src/components/ui/standalone-page.tsx",
+          "position": "replace",
+          "anchor": "          <span className=\"text-lg font-medium tracking-tight\">Code</span>",
+          "line": "          <span className=\"text-lg font-medium\">{/* Fork add-on(core) */ \"bfwht.chr\"}</span>"
+        }
+      ]
+    },
+    "download": {
+      "owner": "workspace",
+      "enabled": true,
+      "files": {
+        "apps/server/src/bfwhtDownload/DownloadRoute.ts": "fork/addons/download/DownloadRoute.ts",
+        "apps/web/src/components/bfwhtDownload/useWorkspaceDownload.ts": "fork/addons/download/useWorkspaceDownload.ts"
+      },
+      "hooks": [
+        {
+          "path": "apps/server/src/server.ts",
+          "position": "after",
+          "anchor": "import * as ServerHttp from \"./http.ts\";",
+          "line": "import { layerDownloadRoute } from \"./bfwhtDownload/DownloadRoute.ts\"; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/server/src/server.ts",
+          "position": "after",
+          "anchor": "    ServerHttp.layerAssetRoute,",
+          "line": "    layerDownloadRoute, // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FileBrowserPanel.tsx",
+          "position": "replace",
+          "anchor": "import { useFileDownload } from \"./useFileDownload\";",
+          "line": "import { type DownloadScope, useWorkspaceDownload } from \"../bfwhtDownload/useWorkspaceDownload\"; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FileBrowserPanel.tsx",
+          "position": "after",
+          "anchor": "interface FileBrowserPanelProps {",
+          "line": "  downloadScope?: DownloadScope | undefined; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FileBrowserPanel.tsx",
+          "position": "after",
+          "anchor": "export default function FileBrowserPanel({",
+          "line": "  downloadScope, // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FileBrowserPanel.tsx",
+          "position": "replace",
+          "anchor": "  const downloadFile = useFileDownload(environmentId);",
+          "line": "  const downloadFile = useWorkspaceDownload(environmentId, downloadScope); // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FilePreviewPanel.tsx",
+          "position": "after",
+          "anchor": "import FileBrowserPanel from \"./FileBrowserPanel\";",
+          "line": "import { workspaceScope } from \"../bfwhtDownload/useWorkspaceDownload\"; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FilePreviewPanel.tsx",
+          "position": "before",
+          "anchor": "  const hostFolderPath = isFolder && isHostFile ? relativePath : null;",
+          "line": "  const downloadThread = draft ? null : threadRef.threadId; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FilePreviewPanel.tsx",
+          "position": "after",
+          "anchor": "  const hostFolderPath = isFolder && isHostFile ? relativePath : null;",
+          "line": "  const downloadProject = hostFolderPath === null ? projectId : undefined; // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FilePreviewPanel.tsx",
+          "position": "after",
+          "anchor": "  const downloadProject = hostFolderPath === null ? projectId : undefined; // Fork add-on(download)",
+          "line": "  const downloadScope = workspaceScope(downloadProject, downloadThread); // Fork add-on(download)"
+        },
+        {
+          "path": "apps/web/src/components/files/FilePreviewPanel.tsx",
+          "position": "after",
+          "anchor": "                hostFolder={hostFolderPath !== null}",
+          "line": "                downloadScope={/* Fork add-on(download) */ downloadScope}"
+        }
+      ]
+    },
+    "tps": {
+      "owner": "chat",
+      "enabled": true,
+      "files": {
+        "apps/web/src/components/bfwhtTps/turnRate.ts": "fork/addons/tps/turnRate.ts",
+        "apps/web/src/components/bfwhtTps/TurnRate.tsx": "fork/addons/tps/TurnRate.tsx"
+      },
+      "hooks": [
+        {
+          "path": "apps/web/src/components/chat/MessagesTimeline.tsx",
+          "position": "after",
+          "anchor": "import { V2EventTimelineRow } from \"./TimelineV2EventRow\";",
+          "line": "import { TurnRate } from \"../bfwhtTps/TurnRate\"; // Fork add-on(tps)"
+        },
+        {
+          "path": "apps/web/src/components/chat/MessagesTimeline.tsx",
+          "position": "after",
+          "anchor": "            {error ? ` · ${error}` : \"\"}",
+          "line": "            <TurnRate threadRef={ctx.threadRef} runId={row.runId} /> {/* Fork add-on(tps) */}"
+        }
+      ]
+    },
+    "gallery": {
+      "owner": "assets",
+      "enabled": true,
+      "files": {
+        "apps/server/src/bfwhtGallery/gallery.mjs": "fork/addons/gallery/gallery.mjs",
+        "apps/server/src/bfwhtGallery/gallery.d.mts": "fork/addons/gallery/gallery.d.mts",
+        "apps/server/src/bfwhtGallery/projection.mjs": "fork/addons/gallery/projection.mjs",
+        "apps/server/src/bfwhtGallery/projection.d.mts": "fork/addons/gallery/projection.d.mts",
+        "apps/server/src/bfwhtGallery/GalleryRoute.ts": "fork/addons/gallery/GalleryRoute.ts",
+        "apps/web/src/components/bfwhtGallery/GalleryPanel.tsx": "fork/addons/gallery/GalleryPanel.tsx"
+      },
+      "hooks": [
+        {
+          "path": "apps/server/src/server.ts",
+          "position": "after",
+          "anchor": "import * as ServerHttp from \"./http.ts\";",
+          "line": "import { layerGalleryRoute } from \"./bfwhtGallery/GalleryRoute.ts\"; // Fork add-on(gallery)"
+        },
+        {
+          "path": "apps/server/src/server.ts",
+          "position": "after",
+          "anchor": "    ServerHttp.layerAssetRoute,",
+          "line": "    layerGalleryRoute, // Fork add-on(gallery)"
+        },
+        {
+          "path": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+          "position": "after",
+          "anchor": "import { ThreadDetailsBlocks } from \"./ThreadDetailsBlocks\";",
+          "line": "import { threadGallery } from \"../bfwhtGallery/GalleryPanel\"; // Fork add-on(gallery)"
+        },
+        {
+          "path": "apps/web/src/components/chat/ThreadDetailsPanel.tsx",
+          "position": "after",
+          "anchor": "              <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />",
+          "line": "              {threadGallery(props) /* Fork add-on(gallery) */}"
+        },
+        {
+          "path": "apps/web/src/components/settings/ProjectSettingsPanel.tsx",
+          "position": "after",
+          "anchor": "import { TooltipPath } from \"../ui/tooltip\";",
+          "line": "import { projectGalleryFor } from \"../bfwhtGallery/GalleryPanel\"; // Fork add-on(gallery)"
+        },
+        {
+          "path": "apps/web/src/components/settings/ProjectSettingsPanel.tsx",
+          "position": "after",
+          "anchor": "        </Alert>",
+          "line": "        {projectGalleryFor(group.memberProjects) /* Fork add-on(gallery) */}"
+        }
+      ]
+    },
+    "goals": { "owner": "orchestration", "enabled": false, "files": {}, "hooks": [] },
+    "files": { "owner": "workspace", "enabled": false, "files": {}, "hooks": [] }
+  }
+}

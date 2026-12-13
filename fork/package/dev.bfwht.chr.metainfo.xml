@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.bfwht.chr</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>bfwht.chr</name>
+  <summary>Desktop app for coding agents</summary>
+  <launchable type="desktop-id">bfwht.chr.desktop</launchable>
+</component>

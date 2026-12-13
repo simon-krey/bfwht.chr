@@ -1,0 +1,69 @@
+name: Fork checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '21 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-watch:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Compare stable tags without changing the pin
+        shell: bash
+        run: |
+          pinned=$(jq -er .upstream.tag fork/manifest.json)
+          latest=$(git ls-remote --tags --refs https://github.com/pingdotgg/t3code.git \
+            | cut -f2 | sed -nE 's|^refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$|\1|p' | sort -V | tail -1)
+          test -n "$latest"
+          echo "Pinned: $pinned; highest stable tag: $latest" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$latest" != "$pinned" ]]; then
+            echo '::notice::Upstream pin differs from the highest stable tag; review before updating.'
+          fi
+
+  candidate:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '26.14.0'
+      - name: Verify the pinned overlay
+        shell: bash
+        run: |
+          CANDIDATE="$RUNNER_TEMP/bfwht-candidate"
+          tag=$(jq -er .upstream.tag fork/manifest.json)
+          git check-ref-format "refs/tags/$tag"
+          git fetch --no-tags https://github.com/pingdotgg/t3code.git "refs/tags/$tag:refs/tags/$tag"
+          node --test fork/*.test.mjs fork/package/*.test.mjs fork/addons/*/*.test.mjs
+          node fork/sync.mjs prepare "$CANDIDATE"
+          node fork/sync.mjs verify "$CANDIDATE"
+          version=$(jq -er .version fork/manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "CANDIDATE=$CANDIDATE" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Install, check and build the candidate
+        shell: bash
+        run: |
+          npm install --global pnpm@12.26.0
+          cd "$CANDIDATE"
+          pnpm install --frozen-lockfile
+          pnpm run check
+          (cd apps/server && pnpm exec vp test run src/entrypoint.test.ts src/cli/config.test.ts src/assets/AssetAccess.test.ts)
+          pnpm exec vp run --filter @t3tools/desktop build:bundle
+      - name: Smoke test isolation, restore and authenticated assets
+        run: node fork/smoke-cli.mjs "$CANDIDATE"
